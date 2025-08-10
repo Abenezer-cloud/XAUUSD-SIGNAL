@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>XAUUSD Signal Generator</title>
+<style>
+  body {
+    background-color: #121212;
+    color: #eee;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0; padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+  }
+  header {
+    padding: 1rem;
+    font-size: 1.5rem;
+    font-weight: bold;
+  }
+  main {
+    flex: 1;
+    width: 90%;
+    max-width: 500px;
+    margin-top: 2rem;
+    background: #222;
+    padding: 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 0 10px #0f0;
+  }
+  input[type="file"] {
+    display: block;
+    margin: 1rem 0;
+    color: #0f0;
+  }
+  .signal-box {
+    margin-top: 2rem;
+    background: #333;
+    padding: 1rem;
+    border-radius: 6px;
+    font-size: 1.2rem;
+    line-height: 1.5;
+    color: #0f0;
+    user-select: none;
+  }
+  .alert-toggle {
+    margin-top: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  label {
+    user-select: none;
+  }
+  button {
+    margin-top: 1.5rem;
+    background-color: #0f0;
+    border: none;
+    color: #121212;
+    padding: 0.7rem 1.5rem;
+    font-weight: bold;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  }
+  button:hover {
+    background-color: #0c0;
+  }
+</style>
+</head>
+<body>
+<header>XAUUSD Signal Generator</header>
+<main>
+  <p>Upload your 3-day 1hr chart screenshot of XAUUSD.</p>
+  <input type="file" id="chartUpload" accept="image/*" />
+  <div class="alert-toggle">
+    <input type="checkbox" id="alertToggle" />
+    <label for="alertToggle">Enable Alerts/Notifications</label>
+  </div>
+  <button id="generateBtn" disabled>Generate Signals</button>
+
+  <div class="signal-box" id="signalBox" style="display:none;">
+    <p><strong>Trade Signal:</strong> <span id="signalType"></span></p>
+    <p><strong>Entry Price:</strong> <span id="entryPrice"></span></p>
+    <p><strong>Stop Loss (SL):</strong> <span id="stopLoss"></span></p>
+    <p><strong>Take Profit (TP):</strong> <span id="takeProfit"></span></p>
+  </div>
+</main>
+
+<script>
+  const chartUpload = document.getElementById('chartUpload');
+  const generateBtn = document.getElementById('generateBtn');
+  const signalBox = document.getElementById('signalBox');
+  const signalType = document.getElementById('signalType');
+  const entryPrice = document.getElementById('entryPrice');
+  const stopLoss = document.getElementById('stopLoss');
+  const takeProfit = document.getElementById('takeProfit');
+  const alertToggle = document.getElementById('alertToggle');
+
+  let lastSignal = null;
+
+  chartUpload.addEventListener('change', () => {
+    generateBtn.disabled = !chartUpload.files.length;
+    signalBox.style.display = 'none';
+    lastSignal = null;
+  });
+
+  generateBtn.addEventListener('click', () => {
+    if (!chartUpload.files.length) return;
+
+    // Mock signal generator logic:
+    // Randomly pick Buy or Sell
+    const signal = Math.random() > 0.5 ? 'BUY' : 'SELL';
+
+    // Generate mock prices around 1900-2100 (XAUUSD price range)
+    const basePrice = 1900 + Math.random() * 200;
+    const slDistance = 5 + Math.random() * 5;  // small SL (5-10 points)
+    const tpDistance = slDistance * (2 + Math.random()); // TP 2-3 times SL
+
+    let entry, sl, tp;
+    if (signal === 'BUY') {
+      entry = basePrice.toFixed(2);
+      sl = (basePrice - slDistance).toFixed(2);
+      tp = (basePrice + tpDistance).toFixed(2);
+    } else {
+      entry = basePrice.toFixed(2);
+      sl = (basePrice + slDistance).toFixed(2);
+      tp = (basePrice - tpDistance).toFixed(2);
+    }
+
+    signalType.textContent = signal;
+    entryPrice.textContent = entry;
+    stopLoss.textContent = sl;
+    takeProfit.textContent = tp;
+    signalBox.style.display = 'block';
+
+    lastSignal = { signal, entry, sl, tp };
+
+    if (alertToggle.checked) {
+      notifyUser(signal, entry, sl, tp);
+    }
+  });
+
+  function notifyUser(signal, entry, sl, tp) {
+    if (!("Notification" in window)) {
+      alert("This browser does not support desktop notifications.");
+      return;
+    }
+    if (Notification.permission === "granted") {
+      new Notification("XAUUSD Trade Signal", {
+        body: `${signal} at ${entry}\nSL: ${sl}, TP: ${tp}`,
+        icon: "https://upload.wikimedia.org/wikipedia/commons/4/4a/Gold_1oz_PAMP_Suisse_Bar.png"
+      });
+    } else if (Notification.permission !== "denied") {
+      Notification.requestPermission().then(permission => {
+        if (permission === "granted") {
+          new Notification("XAUUSD Trade Signal", {
+            body: `${signal} at ${entry}\nSL: ${sl}, TP: ${tp}`,
+            icon: "https://upload.wikimedia.org/wikipedia/commons/4/4a/Gold_1oz_PAMP_Suisse_Bar.png"
+          });
+        }
+      });
+    }
+  }
+</script>
+</body>
+</html>
